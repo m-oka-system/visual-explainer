@@ -5,7 +5,7 @@ license: MIT
 compatibility: Requires a browser to view generated HTML files. Optional surf-cli for AI image generation.
 metadata:
   author: nicobailon
-  version: "0.16.0"
+  version: "0.16.0-ja.1"
 ---
 
 # Visual Explainer
@@ -77,6 +77,7 @@ Exact, calm, visual, and specific to the subject: someone who understands the sy
 - Code goes in a scroll container; long paths get `overflow-wrap:anywhere`. No `display:flex` on an `<li>` whose marker matters.
 - Inside KaTeX or MathJax, write `<` as `&lt;` (`$$ y_{&lt;t} $$`); the browser reads a raw `<t` as a tag.
 - Section navigation only for 4+ sections.
+- Japanese pages (`<html lang="ja">`): the render adds `kit/ja.css` (smaller h1, measures in em, phrase-aware breaks) and shows each sentence of a `<p>` or `<figcaption>` on its own line. Write sentences that fit one line at 1280px (about 50 characters); the render lists those that wrap. A space between a Latin word and the Japanese after it becomes a no-break space, so write `Azure 側`, not `Azure側`. Wrap h1 phrases in `<span class="ph">` so a line never breaks inside one.
 
 ## Animate
 

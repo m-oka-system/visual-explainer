@@ -11,6 +11,7 @@ import { decode, esc, find, hasClass, inner, kids, parseHtml, serialize, textOf,
 import { expandFlow } from "./flow.mjs";
 import { plural } from "./machine.mjs";
 import { expandAsk } from "./ask.mjs";
+import { isJapanese, japanize } from "./ja.mjs";
 import { TAGS } from "./tags.mjs";
 import { PeleError, render as drawMermaid } from "./vendor/pele.mjs";
 import { hasPlan, renderPlan, renderPlanForHost } from "../plan/render.mjs";
@@ -170,7 +171,9 @@ export function renderPage(source, { sendBack = false, root = process.cwd(), mod
   if (errors.length) return { html: source, kit: true, errors, warnings };
 
   // a page with <ve-ask> also gets its styles and its part of the reply; a page with Mermaid gets the diagram colors
-  const css = ["kit.css", ...(asks.length ? ["ask.css"] : []), ...(mermaids.length ? ["mermaid.css"] : [])].map((f) => readFileSync(join(here, f), "utf8")).join("");
+  // a Japanese page gets ja.css after the kit, and its prose is set to break between phrases and sentences (ja.mjs)
+  const ja = isJapanese(find(doc, (n) => n.name === "html")[0]?.attrs.lang);
+  const css = ["kit.css", ...(asks.length ? ["ask.css"] : []), ...(mermaids.length ? ["mermaid.css"] : []), ...(ja ? ["ja.css"] : [])].map((f) => readFileSync(join(here, f), "utf8")).join("");
   const js = ["reply.js", ...(asks.length ? ["ask.js"] : []), "kit.js"].map((f) => readFileSync(join(here, f), "utf8")).join("\n").replace(/<\/script/gi, "<\\/script");
   const script = `<script data-ve-kit${sendBack ? " data-send-back" : ""}>\n${js}</script>`;
   // without a charset, Firefox and Safari garble · and — (prepareRenderedHtml adds the viewport)
@@ -191,7 +194,8 @@ ${css}</style>`;
     scripts[0].html = script;
     for (const s of scripts.slice(1)) s.html = "";
   } else body.children.push({ html: `${script}\n` });
-  return { html: serialize(doc), kit: true, errors, warnings, report: count(doc, charts) };
+  const html = serialize(doc);
+  return { html: ja ? japanize(html) : html, kit: true, errors, warnings, report: count(doc, charts) };
 }
 
 const favicon = '<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 64 64\'%3E%3Crect width=\'64\' height=\'64\' rx=\'14\' fill=\'%230f172a\'/%3E%3Cpath d=\'M18 40V24l14-8 14 8v16l-14 8-14-8Z\' fill=\'none\' stroke=\'%23fbbf24\' stroke-width=\'4\' stroke-linejoin=\'round\'/%3E%3Ccircle cx=\'32\' cy=\'32\' r=\'5\' fill=\'%2338bdf8\'/%3E%3C/svg%3E">';

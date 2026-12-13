@@ -1,11 +1,11 @@
 {
   "name": "visual-explainer-marketplace",
   "owner": {
-    "name": "nicobailon"
+    "name": "m-oka-system"
   },
   "metadata": {
     "description": "Plugin distribution for visual-explainer",
-    "version": "0.16.0",
+    "version": "0.16.0-ja.1",
     "pluginRoot": "./plugins"
   },
   "plugins": [
@@ -13,11 +13,11 @@
       "name": "visual-explainer",
       "source": "./plugins/visual-explainer",
       "description": "Generate beautiful HTML pages for diagrams, diff reviews, plan reviews, slides, and data tables",
-      "version": "0.16.0",
+      "version": "0.16.0-ja.1",
       "author": {
-        "name": "nicobailon"
+        "name": "m-oka-system"
       },
-      "repository": "https://github.com/nicobailon/visual-explainer",
+      "repository": "https://github.com/m-oka-system/visual-explainer",
       "license": "MIT",
       "keywords": [
         "diagrams",

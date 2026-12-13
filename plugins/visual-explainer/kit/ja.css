@@ -1,0 +1,15 @@
+
+/* Japanese pages (<html lang="ja">). The render appends this after kit.css; a page's own rules still win.
+   CJK glyphs are about 2ch wide, so the kit's ch measures hold half the text they were sized for. */
+:where(:root) { --t-h1: clamp(1.75rem, 1.1rem + 1.7vw, 2.6rem); }
+h1 { line-height: 1.32; letter-spacing: -.01em; max-width: 24em; }
+.lead { font-size: clamp(1rem, .95rem + .25vw, 1.125rem); line-height: 1.8; max-width: 46em; }
+:where(main, section:not(.sources)) > :where(p, ul, ol) { max-width: 54em; }
+figcaption { max-width: 54em; }
+.meta { max-width: none; }
+:where(h1, h2, h3, p, li, dt, dd, td, th, figcaption) { word-break: auto-phrase; line-break: strict; }
+:where(h1, h2, h3) { text-wrap: balance; }
+:where(p, li, figcaption) { text-wrap: pretty; }
+.sen { display: block; }
+.ph { display: inline-block; }
+:where(p, li, dd, td, figcaption, h3) code { overflow-wrap: anywhere; }

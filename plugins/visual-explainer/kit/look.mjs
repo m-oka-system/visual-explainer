@@ -63,7 +63,23 @@ function measure(minLabel) {
     figures: document.querySelectorAll("figure").length,
     prose,
     kit: document.documentElement.dataset.veKit === "ready",
+    ja: /^ja\b/i.test(document.documentElement.lang) ? sentenceLines() : null,
   };
+  // a Japanese page shows one sentence per line (ja.mjs); count the sentences that still take more than one
+  function sentenceLines() {
+    const els = [...document.querySelectorAll("main .sen, main p:not(:has(.sen)), main figcaption:not(:has(.sen))")].filter((e) => !e.closest("svg, .ve-cap, .sources, pre") && e.textContent.trim());
+    const wrapped = [];
+    for (const e of els) {
+      const r = document.createRange();
+      r.selectNodeContents(e);
+      // a smaller inline run (the figure number) sits a few px lower on the same line, so lines are tops more than half a line apart
+      const cs = getComputedStyle(e), lh = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.5;
+      const tops = [...r.getClientRects()].filter((x) => x.width > 1).map((x) => x.top).sort((a, b) => a - b);
+      const lines = tops.reduce((n, t, i) => n + (i && t - tops[i - 1] > lh * 0.6 ? 1 : 0), tops.length ? 1 : 0);
+      if (lines > 1) wrapped.push(e.textContent.trim().replace(/\s+/g, " ").slice(0, 24));
+    }
+    return { n: els.length, wrapped };
+  }
 }
 
 // Runs in the page: visible text that overlaps other text or runs past its drawing, in one stepper (r) or in every drawing.
@@ -448,6 +464,8 @@ export function lookLines(r) {
   const lines = shown.length
     ? [...shown.map((p) => `✗ ${p}`), ...(r.problems.length > shown.length ? [`✗ … and ${r.problems.length - shown.length} more`] : [])]
     : [`✓ Visual check: no problems · smallest label ${Object.entries(r.widths).map(([w, m]) => `${m.smallest?.px ?? "—"}px at ${w}`).join(", ")}`];
+  const ja = r.widths?.[1280]?.ja;
+  if (ja?.wrapped.length) lines.push(`Japanese: ${ja.wrapped.length} of ${ja.n} sentences wrap at 1280px; shorten or split those that should fit one line (${ja.wrapped.slice(0, 3).map((s) => `"${s}…"`).join(", ")})`);
   if (r.sheets.length) lines.push(`Look at: ${r.sheets.join(", ")}${r.omitted ? ` (${r.omitted} more crops in ${r.crops}/, named by label: fig-12.png)` : ""}`);
   return lines;
 }
